@@ -1,12 +1,12 @@
 {
   "siteName": "ガジェットえらび",
   "tagline": "失敗しないガジェット・家電の選び方とランキング",
-  "siteUrl": "https://example.com",
+  "siteUrl": "https://takepon0809-sys.github.io/naoaff",
   "author": "サイト運営者",
   "rakuten": {
     "itemSearchEndpoint": "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20220601",
     "rankingEndpoint": "https://openapi.rakuten.co.jp/ichibaranking/api/IchibaItem/Ranking/20220601",
-    "referer": "https://example.com/"
+    "referer": "https://takepon0809-sys.github.io/"
   },
   "categories": [
     {
