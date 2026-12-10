@@ -24,6 +24,16 @@ npm run dev      # ビルド → http://localhost:8080
 
 > API仕様（エンドポイントのバージョンなど）が変わったときは `site.config.json` の `rakuten.itemSearchEndpoint` を書き換えてください。
 
+## 商品の登録（APIなしで使える）
+楽天アフィリエイトのマイページで商品を検索し、「商品リンク」→ 画像＋テキストのHTMLをコピーして：
+
+```bash
+npm run add-product      # HTMLを貼り付け → カテゴリ・短い商品名・ひとことコメントを入力
+```
+
+`content/products.json` に保存されます（直接編集してもOK）。`comment` に自分の感想を書くとカードに表示されます。
+APIキーが無いときは、商品が登録されているカテゴリだけがメニューとトップに表示されます。
+
 ## 記事の書き方
 `content/articles/○○.md` を作ります（ファイル名がURLになります）。
 
@@ -37,8 +47,10 @@ category: earphones      # site.config.json のカテゴリ slug
 
 本文（Markdown）
 
-[[rakuten:キーワード]]          ← 検索1位の商品カード
-[[rakuten-list:キーワード:3]]   ← 上位3件を順位つきで表示
+[[item:商品ID]]                 ← 登録した商品のカード
+[[items:ID1,ID2,ID3]]           ← 登録した商品を順位つきで表示
+[[rakuten:キーワード]]          ← 楽天APIの検索1位（APIキーが必要）
+[[rakuten-list:キーワード:3]]   ← 楽天APIの上位3件（APIキーが必要）
 ```
 
 `draft: true` を付けると公開されません。

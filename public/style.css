@@ -86,3 +86,5 @@ h1 { font-size: 26px; line-height: 1.4; margin: 8px 0 12px; }
   .product .price { font-size: 18px; }
   .article { padding: 16px; }
 }
+.price-date { font-size: 11px; color: #999; }
+.comment { margin: 6px 0 0; font-size: 14px; background: #fffbea; border-left: 3px solid var(--accent); padding: 4px 10px; border-radius: 4px; }

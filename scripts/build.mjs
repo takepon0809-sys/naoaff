@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { marked } from 'marked';
 import { searchItems, hasApiKeys } from './rakuten.mjs';
+import { loadProducts, toCardItem } from './products.mjs';
 
 // ---- .env 読み込み（依存を増やさないための簡易版） ----
 if (existsSync('.env')) {
@@ -22,6 +23,12 @@ const BASE = (process.env.BASE_PATH ?? '').replace(/\/$/, ''); // GitHub Pages �
 const SITE_URL = (process.env.SITE_URL ?? config.siteUrl).replace(/\/$/, '');
 const REFERER = process.env.RAKUTEN_REFERER ?? config.rakuten.referer;
 const builtAt = new Date();
+const USE_API = hasApiKeys();
+const products = await loadProducts();
+const productById = new Map(products.map((p) => [p.id, p]));
+const manualItems = (slug) => products.filter((p) => p.category === slug).map(toCardItem);
+// APIなしのときは、手動登録の商品があるカテゴリだけ表示する
+const activeCategories = config.categories.filter((c) => USE_API || manualItems(c.slug).length);
 
 const esc = (s = '') =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -71,7 +78,8 @@ function productCard(item, { rank, compact = false } = {}) {
   <a class="thumb" href="${esc(item.url)}" target="_blank" rel="nofollow sponsored noopener">${img}</a>
   <div class="info">
     <a class="name" href="${esc(item.url)}" target="_blank" rel="nofollow sponsored noopener">${esc(item.name.length > 80 ? item.name.slice(0, 80) + '…' : item.name)}</a>
-    <div class="meta"><span class="price">${yen(item.price)}</span>${badges}</div>
+    <div class="meta">${item.price ? `<span class="price">${yen(item.price)}</span>` : ''}${item.priceDate ? `<span class="price-date">（${esc(item.priceDate)}時点）</span>` : ''}${badges}</div>
+    ${item.comment ? `<p class="comment">${esc(item.comment)}</p>` : ''}
     ${review}
     <div class="shop">${esc(item.shop)}</div>
     <a class="btn" href="${esc(item.url)}" target="_blank" rel="nofollow sponsored noopener">楽天市場で見る</a>
@@ -82,7 +90,7 @@ function productCard(item, { rank, compact = false } = {}) {
 function layout({ title, description, body, pathName, ogType = 'website' }) {
   const fullTitle = title ? `${title} | ${config.siteName}` : `${config.siteName} - ${config.tagline}`;
   const canonical = `${SITE_URL}${pathName}`;
-  const nav = config.categories
+  const nav = activeCategories
     .map((c) => `<a href="${url(`/ranking/${c.slug}/`)}">${c.icon} ${esc(c.name)}</a>`)
     .join('');
   return `<!DOCTYPE html>
@@ -147,26 +155,43 @@ function parseFrontmatter(src) {
   return { data, content: m[2] };
 }
 
-// 本文中のショートコード
-//   [[rakuten:キーワード]]          → 検索1位の商品カード
-//   [[rakuten-list:キーワード:3]]   → 上位3件の商品カード（順位つき）
-const SHORTCODE = /^\[\[rakuten(-list)?:([^\]:]+)(?::(\d+))?\]\]$/gm;
+// 本文中のショートコード（1行に単独で書く）
+//   [[item:商品ID]]                 → 手動登録した商品（content/products.json）
+//   [[items:ID1,ID2,ID3]]           → 手動登録した商品を順位つきで並べる
+//   [[rakuten:キーワード]]          → 楽天APIの検索1位（APIキーが必要）
+//   [[rakuten-list:キーワード:3]]   → 楽天APIの上位3件（APIキーが必要）
+// APIキーが無いとき、rakuten系はその記事のカテゴリの手動登録商品で代用する（無ければ非表示）
+const SHORTCODE = /^\[\[(item|items|rakuten|rakuten-list):([^\]]+)\]\]$/gm;
 
-async function renderArticleBody(md) {
-  const jobs = [];
-  md.replace(SHORTCODE, (_, list, kw, n) => {
-    jobs.push({ list: Boolean(list), kw: kw.trim(), n: Number(n ?? (list ? 3 : 1)) });
-    return '';
-  });
-  const rendered = [];
-  for (const j of jobs) {
-    const items = (await getItems(j.kw, Math.max(j.n, config.itemsPerCategory))).slice(0, j.n);
-    rendered.push(
-      `<div class="products">${items.map((it, i) => productCard(it, { rank: j.list ? i + 1 : undefined })).join('')}</div>`,
-    );
+function cardsHtml(items, ranked) {
+  if (!items.length) return '';
+  return `<div class="products">${items.map((it, i) => productCard(it, { rank: ranked ? i + 1 : undefined })).join('')}</div>`;
+}
+
+async function renderShortcode(type, arg, article) {
+  if (type === 'item' || type === 'items') {
+    const ids = arg.split(',').map((s) => s.trim()).filter(Boolean);
+    const items = ids.flatMap((id) => {
+      const p = productById.get(id);
+      if (!p) console.warn(`  ⚠ ${article.slug}: 商品ID「${id}」が products.json にありません`);
+      return p ? [toCardItem(p)] : [];
+    });
+    return cardsHtml(items, type === 'items');
   }
+  const [kw, nStr] = arg.split(':');
+  const n = Number(nStr ?? (type === 'rakuten-list' ? 3 : 1));
+  const items = USE_API
+    ? (await getItems(kw.trim(), Math.max(n, config.itemsPerCategory))).slice(0, n)
+    : manualItems(article.category).slice(0, n);
+  return cardsHtml(items, type === 'rakuten-list' && USE_API);
+}
+
+async function renderArticleBody(article) {
+  const jobs = [...article.content.matchAll(SHORTCODE)];
+  const rendered = [];
+  for (const m of jobs) rendered.push(await renderShortcode(m[1], m[2], article));
   let i = 0;
-  const withMarkers = md.replace(SHORTCODE, () => `\n\n<!--PRODUCT_${i++}-->\n\n`);
+  const withMarkers = article.content.replace(SHORTCODE, () => `\n\n<!--PRODUCT_${i++}-->\n\n`);
   return marked.parse(withMarkers).replace(/<!--PRODUCT_(\d+)-->/g, (_, n) => rendered[Number(n)]);
 }
 
@@ -205,7 +230,8 @@ function articleListHtml(articles) {
 
 // ---- ビルド本体 ----
 console.log(`\n🏗  ${config.siteName} をビルドします`);
-console.log(hasApiKeys() ? '  ✅ 楽天APIキーあり：実データを取得します' : '  ℹ️  楽天APIキーなし：サンプル表示でビルドします');
+console.log(USE_API ? '  ✅ 楽天APIキーあり：実データを取得します' : '  ℹ️  楽天APIキーなし：手動登録の商品（content/products.json）で作ります');
+console.log(`  📦 手動登録の商品：${products.length}件`);
 if (hasApiKeys() && !process.env.RAKUTEN_AFFILIATE_ID) console.warn('  ⚠ RAKUTEN_AFFILIATE_ID が未設定です（リンクに報酬が付きません）');
 
 await fs.rm(DIST, { recursive: true, force: true });
@@ -215,25 +241,32 @@ await fs.cp('public', DIST, { recursive: true });
 const pages = [];
 const articles = await loadArticles();
 
-// ランキングページ（カテゴリごと）
-const rankingTop = {};
-for (const c of config.categories) {
-  const items = await getItems(c.keyword);
-  rankingTop[c.slug] = items.slice(0, 3);
+// カテゴリページ（APIあり：楽天の人気ランキング／APIなし：手動登録のおすすめ）
+const categoryTop = {};
+const catTitle = (c) => (USE_API ? `${c.name}の人気ランキング` : `おすすめの${c.name}`);
+for (const c of activeCategories) {
+  const items = USE_API ? await getItems(c.keyword) : manualItems(c.slug);
+  categoryTop[c.slug] = items.slice(0, 3);
   const related = articles.filter((a) => a.category === c.slug);
   const p = `/ranking/${c.slug}/`;
   pages.push(p);
   await writePage(
     p,
     layout({
-      title: `${c.name}の人気ランキング`,
-      description: `楽天市場で人気の${c.name}をランキング形式で紹介。価格・レビュー評価・ショップを比較できます。`,
+      title: catTitle(c),
+      description: USE_API
+        ? `楽天市場で人気の${c.name}をランキング形式で紹介。価格・レビュー評価・ショップを比較できます。`
+        : `おすすめの${c.name}を紹介します。`,
       pathName: p,
-      body: `<nav class="breadcrumb"><a href="${url('/')}">トップ</a> › ${esc(c.name)}ランキング</nav>
-<h1>${c.icon} ${esc(c.name)}の人気ランキング</h1>
-<p class="lead">楽天市場の検索結果（標準順）をもとに、${esc(c.name)}の人気商品を表示しています。<small>（${esc(fmtDate(builtAt))}更新）</small></p>
+      body: `<nav class="breadcrumb"><a href="${url('/')}">トップ</a> › ${esc(catTitle(c))}</nav>
+<h1>${c.icon} ${esc(catTitle(c))}</h1>
+<p class="lead">${
+        USE_API
+          ? `楽天市場の検索結果（標準順）をもとに、${esc(c.name)}の人気商品を表示しています。<small>（${esc(fmtDate(builtAt))}更新）</small>`
+          : `${esc(c.name)}のおすすめ商品です。価格は掲載時点のものなので、最新の価格は楽天市場でご確認ください。`
+      }</p>
 ${related.length ? `<section class="box"><h2>📝 ${esc(c.name)}の選び方・レビュー記事</h2>${articleListHtml(related)}</section>` : ''}
-<div class="products">${items.map((it, i) => productCard(it, { rank: i + 1 })).join('')}</div>`,
+${cardsHtml(items, true)}`,
     }),
   );
 }
@@ -243,7 +276,7 @@ for (const a of articles) {
   const p = `/articles/${a.slug}/`;
   pages.push(p);
   const cat = config.categories.find((c) => c.slug === a.category);
-  const body = await renderArticleBody(a.content);
+  const body = await renderArticleBody(a);
   await writePage(
     p,
     layout({
@@ -251,14 +284,14 @@ for (const a of articles) {
       description: a.description,
       pathName: p,
       ogType: 'article',
-      body: `<nav class="breadcrumb"><a href="${url('/')}">トップ</a> › <a href="${url('/articles/')}">記事</a>${cat ? ` › <a href="${url(`/ranking/${cat.slug}/`)}">${esc(cat.name)}</a>` : ''}</nav>
+      body: `<nav class="breadcrumb"><a href="${url('/')}">トップ</a> › <a href="${url('/articles/')}">記事</a>${cat && activeCategories.includes(cat) ? ` › <a href="${url(`/ranking/${cat.slug}/`)}">${esc(cat.name)}</a>` : ''}</nav>
 <article class="article">
   <h1>${esc(a.title)}</h1>
   <p class="dates">公開日：<time datetime="${esc(a.date)}">${esc(fmtDate(a.date))}</time>${a.updated && a.updated !== a.date ? `　更新日：${esc(fmtDate(a.updated))}` : ''}</p>
   <p class="pr-note">※この記事には広告（楽天アフィリエイト）を含みます。</p>
   ${body}
 </article>
-${cat ? `<p class="more"><a class="btn outline" href="${url(`/ranking/${cat.slug}/`)}">${cat.icon} ${esc(cat.name)}の人気ランキングを見る →</a></p>` : ''}`,
+${cat && activeCategories.includes(cat) ? `<p class="more"><a class="btn outline" href="${url(`/ranking/${cat.slug}/`)}">${cat.icon} ${esc(catTitle(cat))}を見る →</a></p>` : ''}`,
     }),
   );
 }
@@ -278,19 +311,19 @@ await writePage(
     pathName: '/',
     body: `<section class="hero">
   <h1>${esc(config.tagline)}</h1>
-  <p>人気のガジェット・家電を、楽天市場のランキングと実用目線の選び方ガイドで紹介します。</p>
+  <p>人気のガジェット・家電を、実用目線の選び方ガイドとおすすめ商品で紹介します。</p>
 </section>
 <section>
   <h2 class="sec-title">新着記事</h2>
   ${articleListHtml(articles.slice(0, 6))}
   <p class="more"><a href="${url('/articles/')}">記事一覧へ →</a></p>
 </section>
-${config.categories
+${activeCategories
   .map(
     (c) => `<section>
-  <h2 class="sec-title">${c.icon} ${esc(c.name)} 人気TOP3</h2>
-  <div class="products">${rankingTop[c.slug].map((it, i) => productCard(it, { rank: i + 1, compact: true })).join('')}</div>
-  <p class="more"><a href="${url(`/ranking/${c.slug}/`)}">${esc(c.name)}ランキングをもっと見る →</a></p>
+  <h2 class="sec-title">${c.icon} ${esc(USE_API ? `${c.name} 人気TOP3` : `おすすめの${c.name}`)}</h2>
+  <div class="products">${categoryTop[c.slug].map((it, i) => productCard(it, { rank: USE_API ? i + 1 : undefined, compact: true })).join('')}</div>
+  <p class="more"><a href="${url(`/ranking/${c.slug}/`)}">${esc(catTitle(c))}をもっと見る →</a></p>
 </section>`,
   )
   .join('')}`,
