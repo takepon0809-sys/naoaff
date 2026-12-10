@@ -42,6 +42,7 @@ export function parseAffiliateHtml(html) {
     id: m ? `${m[1]}-${m[2]}` : `item-${Date.now()}`,
     name: title ? decodeEntities(title[1]).trim() : '',
     price: price ? Number(price[1].replace(/,/g, '')) : null,
+    priceFrom: /価格：\s*[\d,]+\s*円\s*[～〜~]/.test(html), // 「○○円～」（バリエーションで価格が変わる）
     priceDate: date ? date[1] : new Date().toLocaleDateString('ja-JP'),
     freeShipping: /送料無料/.test(html),
     url,
@@ -58,6 +59,7 @@ export function toCardItem(p) {
     name: p.name,
     catchcopy: '',
     price: p.price,
+    priceFrom: Boolean(p.priceFrom),
     priceDate: p.priceDate,
     url: p.url,
     image: p.image,

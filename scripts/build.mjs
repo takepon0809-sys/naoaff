@@ -78,7 +78,7 @@ function productCard(item, { rank, compact = false } = {}) {
   <a class="thumb" href="${esc(item.url)}" target="_blank" rel="nofollow sponsored noopener">${img}</a>
   <div class="info">
     <a class="name" href="${esc(item.url)}" target="_blank" rel="nofollow sponsored noopener">${esc(item.name.length > 80 ? item.name.slice(0, 80) + '…' : item.name)}</a>
-    <div class="meta">${item.price ? `<span class="price">${yen(item.price)}</span>` : ''}${item.priceDate ? `<span class="price-date">（${esc(item.priceDate)}時点）</span>` : ''}${badges}</div>
+    <div class="meta">${item.price ? `<span class="price">${yen(item.price)}${item.priceFrom ? '〜' : ''}</span>` : ''}${item.priceDate ? `<span class="price-date">（${esc(item.priceDate)}時点）</span>` : ''}${badges}</div>
     ${item.comment ? `<p class="comment">${esc(item.comment)}</p>` : ''}
     ${review}
     <div class="shop">${esc(item.shop)}</div>
