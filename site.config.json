@@ -1,0 +1,19 @@
+{
+  "siteName": "ガジェットえらび",
+  "tagline": "失敗しないガジェット・家電の選び方とランキング",
+  "siteUrl": "https://example.com",
+  "author": "サイト運営者",
+  "rakuten": {
+    "itemSearchEndpoint": "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20220601",
+    "rankingEndpoint": "https://openapi.rakuten.co.jp/ichibaranking/api/IchibaItem/Ranking/20220601",
+    "referer": "https://example.com/"
+  },
+  "categories": [
+    { "slug": "earphones", "name": "ワイヤレスイヤホン", "keyword": "ワイヤレスイヤホン ノイズキャンセリング", "icon": "🎧" },
+    { "slug": "mobile-battery", "name": "モバイルバッテリー", "keyword": "モバイルバッテリー 大容量 急速充電", "icon": "🔋" },
+    { "slug": "keyboard", "name": "キーボード", "keyword": "ワイヤレスキーボード", "icon": "⌨️" },
+    { "slug": "robot-cleaner", "name": "ロボット掃除機", "keyword": "ロボット掃除機", "icon": "🤖" },
+    { "slug": "kitchen", "name": "キッチン家電", "keyword": "電気ケトル 温度調節", "icon": "🍳" }
+  ],
+  "itemsPerCategory": 10
+}

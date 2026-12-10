@@ -1,0 +1,88 @@
+:root {
+  --red: #bf0000; --red-dark: #8f0000; --ink: #222; --sub: #666; --line: #e5e5e5;
+  --bg: #f6f6f4; --card: #fff; --accent: #f5a623; --radius: 10px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; color: var(--ink); background: var(--bg); line-height: 1.8; }
+a { color: #0a58ca; }
+img { max-width: 100%; height: auto; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+
+.pr-bar { background: #333; color: #fff; font-size: 12px; text-align: center; padding: 4px 8px; }
+.site-header { background: var(--card); border-bottom: 3px solid var(--red); }
+.site-header .wrap { padding-top: 14px; padding-bottom: 8px; }
+.logo { font-size: 26px; font-weight: 800; color: var(--red); text-decoration: none; letter-spacing: .02em; }
+.tagline { margin: 0; font-size: 13px; color: var(--sub); }
+.cat-nav { background: #fafafa; border-top: 1px solid var(--line); }
+.cat-nav .wrap { display: flex; gap: 4px; overflow-x: auto; padding: 6px 16px; white-space: nowrap; }
+.cat-nav a { color: var(--ink); text-decoration: none; font-size: 14px; padding: 4px 10px; border-radius: 999px; }
+.cat-nav a:hover { background: #fde8e8; color: var(--red); }
+
+main.wrap { padding-top: 20px; padding-bottom: 40px; }
+h1 { font-size: 26px; line-height: 1.4; margin: 8px 0 12px; }
+.breadcrumb { font-size: 13px; color: var(--sub); }
+.lead { color: var(--sub); }
+
+.hero { background: linear-gradient(135deg, var(--red), #e0533d); color: #fff; border-radius: var(--radius); padding: 28px 24px; margin-bottom: 24px; }
+.hero h1 { margin: 0 0 6px; }
+.hero p { margin: 0; opacity: .95; }
+.sec-title { font-size: 20px; border-left: 6px solid var(--red); padding-left: 10px; margin: 32px 0 12px; }
+.more { text-align: right; margin: 8px 0 0; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 16px 12px; margin: 16px 0; }
+.box h2 { font-size: 16px; }
+
+/* 商品カード */
+.products { display: grid; gap: 12px; margin: 16px 0; }
+.product { position: relative; display: grid; grid-template-columns: 150px 1fr; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.product .thumb { display: flex; align-items: center; justify-content: center; }
+.product .noimg { width: 150px; height: 150px; background: #eee; color: #999; display: flex; align-items: center; justify-content: center; font-size: 12px; border-radius: 6px; }
+.product .name { display: block; font-weight: 700; color: var(--ink); text-decoration: none; line-height: 1.5; }
+.product .name:hover { color: var(--red); }
+.product .meta { margin: 6px 0 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.product .price { color: var(--red); font-size: 20px; font-weight: 800; margin-right: 4px; }
+.badge { font-size: 11px; border: 1px solid var(--red); color: var(--red); border-radius: 4px; padding: 0 6px; }
+.badge.point { border-color: var(--accent); color: #b26b00; }
+.badge.sample { border-color: #888; color: #666; }
+.review { font-size: 13px; color: var(--sub); }
+.stars { color: var(--accent); letter-spacing: 1px; }
+.shop { font-size: 12px; color: var(--sub); }
+.btn { display: inline-block; margin-top: 8px; background: var(--red); color: #fff; text-decoration: none; font-weight: 700; padding: 8px 22px; border-radius: 999px; font-size: 14px; }
+.btn:hover { background: var(--red-dark); }
+.btn.outline { background: #fff; color: var(--red); border: 2px solid var(--red); }
+.rank { position: absolute; top: -8px; left: -8px; width: 40px; height: 40px; border-radius: 50%; background: #888; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 18px; z-index: 1; }
+.rank small { font-size: 10px; }
+.rank-1 { background: #d4a017; } .rank-2 { background: #9ea7ad; } .rank-3 { background: #b0703c; }
+.product.compact { grid-template-columns: 100px 1fr; padding: 12px; }
+.product.compact .noimg { width: 100px; height: 100px; }
+.product.compact .btn { padding: 5px 16px; font-size: 13px; }
+
+/* 記事 */
+.article-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.article-list a { display: grid; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; text-decoration: none; color: var(--ink); }
+.article-list a:hover { border-color: var(--red); }
+.a-cat { font-size: 12px; color: var(--red); font-weight: 700; }
+.a-title { font-weight: 700; font-size: 17px; }
+.a-desc { font-size: 13px; color: var(--sub); }
+.article-list time { font-size: 12px; color: #999; }
+.article { background: var(--card); border-radius: var(--radius); padding: 20px 24px; border: 1px solid var(--line); }
+.article h2 { font-size: 21px; background: #fdf0f0; border-left: 6px solid var(--red); padding: 8px 12px; margin-top: 40px; }
+.article h3 { font-size: 18px; border-bottom: 2px solid var(--line); padding-bottom: 4px; }
+.article table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; }
+.article th, .article td { border: 1px solid var(--line); padding: 6px 10px; }
+.article th { background: #fafafa; }
+.article blockquote { margin: 16px 0; padding: 8px 16px; background: #fffbea; border-left: 4px solid var(--accent); }
+.dates, .pr-note { font-size: 13px; color: var(--sub); margin: 0; }
+.info-table th { text-align: left; padding-right: 16px; }
+
+.site-footer { background: #2b2b2b; color: #ccc; font-size: 13px; padding: 24px 0; }
+.site-footer a { color: #fff; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 16px; }
+.site-footer .note { color: #aaa; }
+
+@media (max-width: 600px) {
+  h1 { font-size: 22px; }
+  .product { grid-template-columns: 100px 1fr; gap: 12px; padding: 12px; }
+  .product .noimg { width: 100px; height: 100px; }
+  .product .price { font-size: 18px; }
+  .article { padding: 16px; }
+}

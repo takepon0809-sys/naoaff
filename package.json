@@ -1,0 +1,16 @@
+{
+  "name": "rakuten-gadget-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "楽天アフィリエイト用 ガジェット・家電レビュー＆ランキングサイト（静的サイト生成）",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "marked": "^18.4.1"
+  }
+}
