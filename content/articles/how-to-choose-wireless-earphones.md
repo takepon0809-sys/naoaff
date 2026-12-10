@@ -53,6 +53,12 @@ category: earphones
 
 [[item:biccamera-4548736132566]]
 
+### iPhoneユーザーなら：Apple AirPods Max 2
+
+iPhoneやMacとの切り替えのしやすさを重視するなら、Apple純正のオーバーイヤーヘッドホンも候補です。価格は高めなので、Apple製品をメインで使っている人向けです。
+
+[[item:uriurishop-4549995687156]]
+
 ### さらに上を狙うなら：Sonos Ace Ultra
 
 予算に余裕があり、Wi-Fi対応などの最新機能を重視する人向けのプレミアムモデルです。
