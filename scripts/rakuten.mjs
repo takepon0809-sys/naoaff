@@ -37,9 +37,16 @@ function normalize(raw) {
   };
 }
 
+// 楽天のURLをアフィリエイトリンクに変換（IDが無ければそのまま返す）
+export function affiliateLink(target) {
+  const id = process.env.RAKUTEN_AFFILIATE_ID;
+  if (!id) return target;
+  return `https://hb.afl.rakuten.co.jp/hgc/${id}/?pc=${encodeURIComponent(target)}&m=${encodeURIComponent(target)}`;
+}
+
 function sampleItems(keyword, hits) {
   const base = keyword.split(/\s+/)[0];
-  const searchUrl = `https://search.rakuten.co.jp/search/mall/${encodeURIComponent(keyword)}/`;
+  const searchUrl = affiliateLink(`https://search.rakuten.co.jp/search/mall/${encodeURIComponent(keyword)}/`);
   return Array.from({ length: hits }, (_, i) => ({
     name: `【サンプル表示】${base} モデル${String.fromCharCode(65 + i)}`,
     catchcopy: 'APIキーを設定すると、ここに実際の楽天市場の商品が表示されます',
