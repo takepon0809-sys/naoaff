@@ -9,11 +9,36 @@
     "referer": "https://example.com/"
   },
   "categories": [
-    { "slug": "earphones", "name": "ワイヤレスイヤホン", "keyword": "ワイヤレスイヤホン ノイズキャンセリング", "icon": "🎧" },
-    { "slug": "mobile-battery", "name": "モバイルバッテリー", "keyword": "モバイルバッテリー 大容量 急速充電", "icon": "🔋" },
-    { "slug": "keyboard", "name": "キーボード", "keyword": "ワイヤレスキーボード", "icon": "⌨️" },
-    { "slug": "robot-cleaner", "name": "ロボット掃除機", "keyword": "ロボット掃除機", "icon": "🤖" },
-    { "slug": "kitchen", "name": "キッチン家電", "keyword": "電気ケトル 温度調節", "icon": "🍳" }
+    {
+      "slug": "earphones",
+      "name": "イヤホン・ヘッドホン",
+      "keyword": "ワイヤレスイヤホン ノイズキャンセリング",
+      "icon": "🎧"
+    },
+    {
+      "slug": "mobile-battery",
+      "name": "モバイルバッテリー",
+      "keyword": "モバイルバッテリー 大容量 急速充電",
+      "icon": "🔋"
+    },
+    {
+      "slug": "keyboard",
+      "name": "キーボード",
+      "keyword": "ワイヤレスキーボード",
+      "icon": "⌨️"
+    },
+    {
+      "slug": "robot-cleaner",
+      "name": "ロボット掃除機",
+      "keyword": "ロボット掃除機",
+      "icon": "🤖"
+    },
+    {
+      "slug": "kitchen",
+      "name": "キッチン家電",
+      "keyword": "電気ケトル 温度調節",
+      "icon": "🍳"
+    }
   ],
   "itemsPerCategory": 10
 }
