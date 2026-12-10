@@ -134,7 +134,24 @@ ${body}
 </html>`;
 }
 
+// RELATIVE_LINKS=1 のとき、サイト内リンクを相対パス（…/index.html）にする。
+// サーバーなしでファイルを開くときや、サブフォルダで配信するプレビュー用。
+function toRelative(pathName, html) {
+  const depth = pathName.split('/').length - 2; // "/" → 0, "/a/b/" → 2, "/404.html" → 0
+  const prefix = depth > 0 ? '../'.repeat(depth) : './';
+  return html.replace(/(href|src)="\/(?!\/)([^"]*)"/g, (_, attr, target) => {
+    const t = target === '' || target.endsWith('/') ? `${target}index.html` : target;
+    return `${attr}="${prefix}${t}"`;
+  });
+}
+
 async function writePage(pathName, html) {
+  if (process.env.RELATIVE_LINKS === '1') {
+    html = toRelative(pathName, html).replace(
+      '</title>',
+      `</title>\n<meta name="claude:search" content="ガジェット・家電の選び方記事とおすすめ商品を紹介する、楽天アフィリエイト用サイトのプレビュー。記事一覧、カテゴリ別のおすすめ商品カード、運営者情報のページを行き来できる。赤を基調にしたブログ型のレビューサイト。">`,
+    );
+  }
   const file = path.join(DIST, pathName.endsWith('/') ? `${pathName}index.html` : pathName);
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(file, html);
